@@ -1,0 +1,38 @@
+name: Sync site files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download site files from live site
+        run: |
+          set -e
+          BASE="https://site-l6skxc.freebuff.site"
+          mkdir -p assets
+          for f in index.html style.css app.js data-1.js data-2.js data-3.js data-4.js data-5.js data-6.js data-7.js LSPD-Google-Docs.html; do
+            curl -fsSL "$BASE/$f" -o "$f"
+          done
+          curl -fsSL "$BASE/assets/lspd-seal.webp" -o assets/lspd-seal.webp
+          ls -la
+      - name: Commit files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Sync LSPD guide site files"
+            git push
+          fi
