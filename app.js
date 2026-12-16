@@ -1,4 +1,4 @@
-/* ============ LSPD Guide — App (single page + interactive landing) ============ */
+/* ============ LSPD Guide — App (single page + interactive landing + tools) ============ */
 (function () {
   'use strict';
 
@@ -32,6 +32,16 @@
     });
   }
 
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  function findSection(id) {
+    for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === id) return SECTIONS[i];
+    return null;
+  }
+
   /* ---------- Render sections ---------- */
   var content = $('#content');
   content.innerHTML = SECTIONS.map(function (s) {
@@ -50,6 +60,61 @@
   /* Run deferred content builders (tables, uniform cards, etc.) */
   (window.LSPD_BUILDERS || []).forEach(function (fn) {
     try { fn(); } catch (e) { console.error('LSPD builder error:', e); }
+  });
+
+  /* ---------- Toast ---------- */
+  var toastEl = $('#toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- Copy radio / protocol codes on click ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+  $$('.code-card .code', content).forEach(function (el) {
+    el.title = 'اضغط لنسخ الكود';
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+  });
+  function copyCode(el) {
+    var code = el.textContent.trim();
+    copyText(code).then(function () {
+      el.classList.add('copied');
+      showToast('تم نسخ الكود: ' + code);
+      window.setTimeout(function () { el.classList.remove('copied'); }, 1300);
+    }, function () {
+      showToast('تعذّر النسخ: ' + code);
+    });
+  }
+  content.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('.code-card .code') : null;
+    if (el) copyCode(el);
+  });
+  content.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target.closest ? e.target.closest('.code-card .code') : null;
+    if (el) { e.preventDefault(); copyCode(el); }
   });
 
   /* ---------- Sidebar nav ---------- */
@@ -101,6 +166,24 @@
     }
   });
 
+  /* ---------- Focus mode (hide sidebar for wider reading) ---------- */
+  var focusBtn = $('#focusBtn');
+  function setFocus(on) {
+    body.classList.toggle('focus-mode', on);
+    if (focusBtn) {
+      focusBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      focusBtn.setAttribute('title', on ? 'إيقاف وضع التركيز' : 'وضع التركيز (إخفاء الفهرس)');
+      focusBtn.setAttribute('aria-label', on ? 'إيقاف وضع التركيز' : 'وضع التركيز');
+    }
+    store.set('lspd-focus', on ? '1' : '0');
+  }
+  if (store.get('lspd-focus') === '1') setFocus(true);
+  if (focusBtn) {
+    focusBtn.addEventListener('click', function () {
+      setFocus(!body.classList.contains('focus-mode'));
+    });
+  }
+
   /* ---------- Interactive landing emblem ---------- */
   (function initLanding() {
     var stage = document.getElementById('landingStage');
@@ -137,15 +220,30 @@
     });
   })();
 
-  /* ---------- Scroll spy + progress + to top ---------- */
+  /* ---------- Scroll spy + progress + resume reading ---------- */
   var ids = ['home'].concat(SECTIONS.map(function (s) { return s.id; }));
   var links = {};
   $$('.nav-link').forEach(function (a) { links[a.getAttribute('data-nav')] = a; });
   var progress = $('#progress');
   var toTop = $('#toTop');
+  var resumeBtn = $('#resumeBtn');
+  var resumeText = $('#resumeText');
   var lastActive = '';
   var headerH = 68;
   var ticking = false;
+
+  function updateResume() {
+    if (!resumeBtn) return;
+    var last = store.get('lspd-last');
+    if (!last || last === lastActive || !document.getElementById(last)) {
+      resumeBtn.hidden = true;
+      return;
+    }
+    var s = findSection(last);
+    resumeText.textContent = 'أكمل من: ' + (s ? (s.nav || s.title) : last);
+    resumeBtn.hidden = false;
+    resumeBtn.setAttribute('data-target', last);
+  }
 
   function onScroll() {
     if (ticking) return;
@@ -172,6 +270,8 @@
           links[cur].setAttribute('aria-current', 'true');
         }
         lastActive = cur;
+        if (cur !== 'home') store.set('lspd-last', cur);
+        updateResume();
       }
       ticking = false;
     });
@@ -179,12 +279,21 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   onScroll();
+  updateResume();
+
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', function () {
+      var id = resumeBtn.getAttribute('data-target');
+      var el = id && document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
 
   toTop.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 
-  /* ---------- Search (current page) ---------- */
+  /* ---------- Search + Ctrl+K ---------- */
   var searchInput = $('#search');
   var resultsBox = $('#searchResults');
   var searchIndex = SECTIONS.map(function (s) {
@@ -277,6 +386,27 @@
   });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.search-wrap')) hideResults();
+  });
+
+  var searchKbd = $('#searchKbd');
+  function focusSearch() {
+    searchInput.focus();
+    searchInput.select();
+  }
+  if (searchKbd) searchKbd.addEventListener('click', focusSearch);
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      focusSearch();
+      return;
+    }
+    if (e.key === '/' && document.activeElement !== searchInput) {
+      var ae = document.activeElement;
+      var tag = (ae && ae.tagName) || '';
+      if (/INPUT|TEXTAREA|SELECT/.test(tag) || (ae && ae.isContentEditable)) return;
+      e.preventDefault();
+      focusSearch();
+    }
   });
 
   /* ---------- Scroll reveal ---------- */
