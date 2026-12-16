@@ -140,24 +140,35 @@
   function groupName(g) { return lang === 'en' && EN_GROUPS[g] ? EN_GROUPS[g] : g; }
 
   /* ---------- Render sections ---------- */
+  var EN_DATA = window.LSPD_SECTIONS_EN || {};
   var content = $('#content');
-  content.innerHTML = SECTIONS.map(function (s) {
-    return '<section class="section" id="' + s.id + '">' +
-      '<div class="section-head">' +
-      '<div class="sec-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.book) + '</div>' +
-      '<div>' +
-      '<p class="sec-kicker">' + esc(s.kicker || '') + '</p>' +
-      '<h2 data-sec-title="' + s.id + '">' + esc(secField(s, 'title')) + '</h2>' +
-      (s.lead ? '<p class="lead" data-sec-lead="' + s.id + '">' + esc(secField(s, 'lead')) + '</p>' : '') +
-      '</div></div>' +
-      s.html +
-      '</section>';
-  }).join('');
+  function sectionInner(s) {
+    if (lang === 'en' && EN_DATA[s.id]) return EN_DATA[s.id];
+    return s.html;
+  }
+  function renderSections() {
+    content.innerHTML = SECTIONS.map(function (s) {
+      return '<section class="section" id="' + s.id + '">' +
+        '<div class="section-head">' +
+        '<div class="sec-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.book) + '</div>' +
+        '<div>' +
+        '<p class="sec-kicker">' + esc(s.kicker || '') + '</p>' +
+        '<h2 data-sec-title="' + s.id + '">' + esc(secField(s, 'title')) + '</h2>' +
+        (s.lead ? '<p class="lead" data-sec-lead="' + s.id + '">' + esc(secField(s, 'lead')) + '</p>' : '') +
+        '</div></div>' +
+        sectionInner(s) +
+        '</section>';
+    }).join('');
 
-  /* Run deferred content builders (tables, uniform cards, etc.) */
-  (window.LSPD_BUILDERS || []).forEach(function (fn) {
-    try { fn(); } catch (e) { console.error('LSPD builder error:', e); }
-  });
+    /* Run deferred content builders (AR source only; EN content is prebuilt) */
+    if (lang === 'ar') {
+      (window.LSPD_BUILDERS || []).forEach(function (fn) {
+        try { fn(); } catch (e) { console.error('LSPD builder error:', e); }
+      });
+    }
+    setupCodeCopy();
+    setupReveal();
+  }
 
   /* ---------- Interactive guide index (second view) ---------- */
   var indexGrid = $('#indexGrid');
@@ -204,11 +215,13 @@
       } catch (e) { reject(e); }
     });
   }
-  $$('.code-card .code', content).forEach(function (el) {
-    el.title = 'اضغط لنسخ الكود';
-    el.setAttribute('role', 'button');
-    el.setAttribute('tabindex', '0');
-  });
+  function setupCodeCopy() {
+    $$('.code-card .code', content).forEach(function (el) {
+      el.title = lang === 'en' ? 'Click to copy code' : 'اضغط لنسخ الكود';
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+    });
+  }
   function copyCode(el) {
     var code = el.textContent.trim();
     copyText(code).then(function () {
@@ -303,7 +316,9 @@
     langBtn.addEventListener('click', function () {
       lang = lang === 'ar' ? 'en' : 'ar';
       store.set('lspd-lang', lang);
+      renderSections();
       applyLang();
+      onScroll();
     });
   }
 
@@ -571,9 +586,11 @@
   });
 
   /* ---------- Scroll reveal ---------- */
-  if (!reduceMotion && 'IntersectionObserver' in window) {
+  function setupReveal() {
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
     var revealEls = $$('.idx-card, .section .card, .section .mini, .section .rank-group, .section .code-card, .section .gear-card, .section details.acc, .section .table-wrap', content.parentNode);
     revealEls.forEach(function (el, i) {
+      if (el.classList.contains('in') || el.classList.contains('reveal')) return;
       el.classList.add('reveal');
       el.style.transitionDelay = Math.min(i % 6, 4) * 35 + 'ms';
     });
@@ -614,6 +631,8 @@
     window.addEventListener('scroll', function () { if (active) { reset(active); active = null; } }, { passive: true });
   })();
 
+  renderSections();
   applyLang();
+  onScroll();
 
 })();
