@@ -1052,3 +1052,83 @@ body.focus-mode .menu-btn{display:none}
   .resume-btn{bottom:16px;inset-inline-end:16px;font-size:12px;padding:9px 14px}
   .toast{bottom:74px;font-size:12px}
 }
+
+/* ============ Guide index screen (second view) ============ */
+.landing-enter svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.index-screen{
+  min-height:calc(100vh - var(--header-h) - 30px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:36px 0 44px;
+  scroll-margin-top:calc(var(--header-h) + 16px);
+}
+.index-head{text-align:center;margin-bottom:26px;padding:0 10px}
+.index-head .sec-kicker{margin-bottom:6px}
+.index-head h2{
+  font-size:clamp(26px,3.6vw,42px);font-weight:900;line-height:1.3;
+  background:linear-gradient(180deg,#ffffff 35%,#ffe3a8 118%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.index-lead{color:var(--muted);font-size:14.5px;margin:10px 0 0}
+.index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;width:100%}
+.idx-card{
+  position:relative;display:flex;flex-direction:column;gap:5px;
+  padding:16px 18px 40px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg, rgba(16,29,68,.74), rgba(9,17,44,.66));
+  border:1px solid var(--line);color:var(--text);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:border-color .22s, transform .22s, box-shadow .22s, background .22s;
+}
+.idx-card::before{
+  content:"";position:absolute;top:0;inset-inline-start:0;width:46px;height:2px;
+  background:var(--grad-gold);opacity:.6;border-end-end-radius:4px;
+  transition:width .3s ease, opacity .3s ease;
+}
+.idx-card::after{
+  content:"";position:absolute;bottom:-45%;inset-inline-end:-25%;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle, rgba(246,197,107,.18), transparent 70%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.idx-card:hover{
+  border-color:rgba(246,197,107,.55);transform:translateY(-4px);color:#fff;
+  background:linear-gradient(160deg, rgba(24,44,98,.88), rgba(12,22,56,.82));
+  box-shadow:0 20px 40px -18px rgba(246,197,107,.42), 0 12px 26px -14px rgba(0,6,30,.6);
+}
+.idx-card:hover::before{width:100%;opacity:1}
+.idx-card:hover::after{opacity:1}
+.idx-top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.idx-num{font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1px;color:var(--gold)}
+.idx-ico{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:var(--gold-2);
+  background:linear-gradient(160deg, rgba(246,197,107,.16), rgba(47,107,255,.08));
+  border:1px solid rgba(246,197,107,.28);
+}
+.idx-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.idx-card strong{font-size:15.5px;font-weight:800;line-height:1.5}
+.idx-card small{font-size:11px;color:var(--muted);direction:ltr;text-align:right;letter-spacing:.3px}
+.idx-arrow{
+  position:absolute;bottom:12px;inset-inline-end:14px;width:26px;height:26px;border-radius:9px;
+  display:grid;place-items:center;color:var(--gold-2);
+  background:rgba(246,197,107,.08);border:1px solid rgba(246,197,107,.2);
+  opacity:.75;transition:transform .22s, opacity .22s, background .22s, color .22s, border-color .22s;
+}
+.idx-card:hover .idx-arrow{opacity:1;background:var(--grad-gold);color:#1d1305;transform:translateX(-3px);border-color:transparent}
+.idx-arrow svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.index-top{
+  margin-top:26px;display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:700;color:var(--muted);
+  padding:8px 16px;border-radius:999px;border:1px solid transparent;
+  transition:color .2s, border-color .2s, background .2s;
+}
+.index-top:hover{color:var(--gold-2);border-color:rgba(246,197,107,.3);background:rgba(246,197,107,.06)}
+.index-top svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+@media (max-width:640px){
+  .index-screen{min-height:auto;padding:26px 0 34px}
+  .index-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .idx-card{padding:12px 12px 34px;border-radius:15px}
+  .idx-ico{width:32px;height:32px;border-radius:10px}
+  .idx-card strong{font-size:13.5px;line-height:1.5}
+  .idx-card small{font-size:10px}
+  .index-head h2{font-size:26px}
+}

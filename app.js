@@ -62,6 +62,21 @@
     try { fn(); } catch (e) { console.error('LSPD builder error:', e); }
   });
 
+  /* ---------- Interactive guide index (second view) ---------- */
+  var indexGrid = $('#indexGrid');
+  if (indexGrid) {
+    indexGrid.innerHTML = SECTIONS.map(function (s, i) {
+      var n = (i + 1 < 10 ? '0' : '') + (i + 1);
+      return '<a class="idx-card" href="#' + s.id + '">' +
+        '<span class="idx-top-row"><span class="idx-num">' + n + '</span>' +
+        '<span class="idx-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.book) + '</span></span>' +
+        '<strong>' + esc(s.nav || s.title) + '</strong>' +
+        '<small>' + esc(s.kicker || '') + '</small>' +
+        '<span class="idx-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>' +
+        '</a>';
+    }).join('');
+  }
+
   /* ---------- Toast ---------- */
   var toastEl = $('#toast');
   var toastTimer = null;
@@ -411,7 +426,7 @@
 
   /* ---------- Scroll reveal ---------- */
   if (!reduceMotion && 'IntersectionObserver' in window) {
-    var revealEls = $$('.section .card, .section .mini, .section .rank-group, .section .code-card, .section .gear-card, .section details.acc, .section .table-wrap', content);
+    var revealEls = $$('.idx-card, .section .card, .section .mini, .section .rank-group, .section .code-card, .section .gear-card, .section details.acc, .section .table-wrap', content.parentNode);
     revealEls.forEach(function (el, i) {
       el.classList.add('reveal');
       el.style.transitionDelay = Math.min(i % 6, 4) * 35 + 'ms';
@@ -431,7 +446,7 @@
   (function initTilt() {
     if (reduceMotion) return;
     if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    var SEL = '.card, .mini, .code-card, .gear-card';
+    var SEL = '.card, .mini, .code-card, .gear-card, .idx-card';
     var active = null;
     function reset(el) {
       if (!el) return;
