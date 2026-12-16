@@ -566,101 +566,29 @@
     updateFsBtn();
   }
 
-  /* ---------- Complaints: officers from Google Sheet ---------- */
-  var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1kH2MmYpBijDVN34A2r1OuL3NvPeAnqYiLgSL-rFiKAE/export?format=csv&gid=632033284';
-  var RANK_CATEGORY = {
-    'Cadet': 'academy', 'Solo Cadet': 'academy', 'Officer I': 'academy',
-    'Officer II': 'ia', 'Officer III': 'ia', 'Senior Officer': 'ia', 'Sergeant': 'ia', 'Staff Sergeant': 'ia', 'First Sergeant': 'ia',
-    'Lieutenant': 'leadership', 'First Lieutenant': 'leadership', 'Captain': 'leadership', 'Major': 'leadership', 'Colonel': 'leadership', 'High Commander': 'leadership', 'Police Chief': 'leadership', 'Deputy Police Chief': 'leadership'
-  };
-  function normalizeRank(h) {
-    h = (h || '').trim();
-    var low = h.toLowerCase();
-    if (low.indexOf('chief') !== -1) return 'Police Chief';
-    if (low === 'high commander') return 'High Commander';
-    if (low === 'colonel') return 'Colonel';
-    if (low === 'major') return 'Major';
-    if (low === 'captain') return 'Captain';
-    if (low === 'first lieutenant') return 'First Lieutenant';
-    if (low === 'lieutenant') return 'Lieutenant';
-    if (low.indexOf('staff') !== -1 && low.indexOf('serg') !== -1) return 'Staff Sergeant';
-    if (low.indexOf('first') !== -1 && low.indexOf('serg') !== -1) return 'First Sergeant';
-    if (low.indexOf('serg') !== -1) return 'Sergeant';
-    if (low.indexOf('senior') !== -1) return 'Senior Officer';
-    if (low === 'officer iii' || low === 'officer 3') return 'Officer III';
-    if (low === 'officer ii' || low === 'officer 2') return 'Officer II';
-    if (low === 'officer i' || low === 'officer 1') return 'Officer I';
-    if (low.indexOf('solo cadet') !== -1) return 'Solo Cadet';
-    if (low.indexOf('cadet') !== -1) return 'Cadet';
-    return h;
-  }
-  function parseCSV(text) {
-    var rows = []; var cur = []; var cell = ''; var inQ = false;
-    for (var i = 0; i < text.length; i++) {
-      var ch = text[i];
-      if (inQ) {
-        if (ch === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else inQ = false; }
-        else cell += ch;
-      } else {
-        if (ch === '"') inQ = true;
-        else if (ch === ',') { cur.push(cell); cell = ''; }
-        else if (ch === '\n') { cur.push(cell); rows.push(cur); cur = []; cell = ''; }
-        else if (ch === '\r') {}
-        else cell += ch;
-      }
-    }
-    if (cell !== '' || cur.length) { cur.push(cell); rows.push(cur); }
-    return rows;
-  }
+  /* ---------- Complaints: officers from Google Sheet (via Convex action) ---------- */
   var officersCache = [];
   function loadOfficers() {
     var sel = document.getElementById('cOfficer');
     var status = document.getElementById('officerStatus');
     if (!sel) return;
-    fetch(SHEET_CSV).then(function (r) { return r.text(); }).then(function (text) {
-      var rows = parseCSV(text);
-      var currentRank = '';
-      var list = [];
-      var sectionHeaders = ['Chiefs','High Commander','Colonel','Major','Captain','First Lieutenant','Lieutenant','Staff Sergent','Staff Sergeant','First Seargent','First Sergeant','Seargent','Sergeant','Senior Officer','Officer III','Officer II','Officer I','Solo Cadet','Cadet'];
-      for (var i = 0; i < rows.length; i++) {
-        var r = rows[i];
-        if (!r || r.length === 0) continue;
-        var first = (r[0] || '').trim();
-        // detect section header row: first cell matches a known header (case-insensitive) and no character name
-        var isHeader = false;
-        for (var k = 0; k < sectionHeaders.length; k++) {
-          if (first.toLowerCase() === sectionHeaders[k].toLowerCase()) { isHeader = true; break; }
-        }
-        if (isHeader) { currentRank = normalizeRank(first); continue; }
-        // skip header row / total row
-        if (first.toLowerCase() === 'callsign' || first.toLowerCase().indexOf('total') === 0) continue;
-        if (first === '' && (r[1] || '').trim() === '') continue;
-        // officer row: name from Character Name (col3) or Discord (col1)? columns: 0 callsign,1 discord,2 rank,3 character name
-        var name = (r[3] || '').trim();
-        if (!name) name = (r[1] || '').trim();
-        if (!name) continue;
-        // clean newlines
-        name = name.replace(/\s+/g, ' ').trim();
-        if (!currentRank) continue;
-        var rank = currentRank;
-        list.push({ name: name, rank: rank, category: RANK_CATEGORY[rank] || 'ia' });
-      }
-      // de-dup by name
-      var seen = {};
-      var uniq = [];
-      list.forEach(function (o) { if (!seen[o.name]) { seen[o.name] = true; uniq.push(o); } });
-      officersCache = uniq;
-      // populate select
+    if (!convexClient) {
+      if (status) status.textContent = 'Configure CONVEX_URL to load officers.';
+      return;
+    }
+    if (status) status.textContent = 'جاري تحميل قائمة الضباط...';
+    convexClient.action('complaints:fetchOfficers', {}).then(function (list) {
+      officersCache = list || [];
       sel.innerHTML = '<option value="">— غير محدد —</option>';
-      uniq.forEach(function (o, idx) {
+      officersCache.forEach(function (o, idx) {
         var opt = document.createElement('option');
         opt.value = idx;
         opt.textContent = o.name + ' — ' + o.rank;
         sel.appendChild(opt);
       });
-      if (status) status.textContent = 'تم تحميل ' + uniq.length + ' ضابط. (تتحدث تلقائياً عند إعادة تحميل الصفحة)';
+      if (status) status.textContent = 'تم تحميل ' + officersCache.length + ' ضابط.';
     }).catch(function (e) {
-      console.error('sheet load', e);
+      console.error('officers load', e);
       if (status) status.textContent = 'تعذّر تحميل قائمة الضباط.';
     });
   }
