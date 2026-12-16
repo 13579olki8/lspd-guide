@@ -43,28 +43,6 @@
   }
 
   /* ---------- Language (AR / EN) ---------- */
-  var EN_SECTIONS = {
-    about: { title: 'About the Department', lead: 'An introduction to the local police department, its responsible offices, and how it operates in Los Santos.' },
-    ranks: { title: 'Ranks & Chain of Command', lead: 'The organizational rank structure: from high command to patrol and trainee units, with each rank and its official call title.' },
-    protocols: { title: 'Protocols & Radio Codes', lead: 'Side codes, zero codes, and 10-codes used in field calls, with pronunciation and usage examples.' },
-    conduct: { title: 'Code of Conduct', lead: 'The twenty conduct chapters as stated in the department document: from dealing with citizens to pursuits, special units, and priorities. Click any chapter to read it.' },
-    field: { title: 'Field Procedures', lead: 'Stops of all kinds, pursuits and PIT, reports and MDT, private property, prisoner transport, and daily field rules.' },
-    force: { title: 'Use of Force, Weapons & Arrest', lead: 'De-escalation and force progression, rules for drawing and firing a weapon, taser rules, arrest and evidence procedures, and Miranda rights.' },
-    robberies: { title: 'Robberies, Hostages & Crises', lead: 'Call priorities, response to robberies and kidnappings, negotiation and hostage handover protocol, house entries, and crossfire situations.' },
-    divisions: { title: 'Divisions, Units & Certifications', lead: 'Main division tasks, the difference between certifications and points, field point order, and requirements for each certification.' },
-    uniform: { title: 'Uniforms, Gear & Vehicles', lead: 'Mandatory duty gear, each rank uniform in detail (Item / Texture), weapons and ammunition, and vehicle authorizations.' },
-    promotions: { title: 'Promotions & Achievements', lead: 'Field attendance requirements, absence results, the achievements and points system, and conditions for each promotion and demotion.' },
-    aop: { title: 'Field Deployment & Authorizations', lead: 'Unit deployment areas, the authorization ladder (A.O.P) for each level, and fixed rules between members.' },
-    penalties: { title: 'Prohibitions, Violations & Penalties', lead: 'Legal, semi-legal, and illegal prohibitions, violation degrees and numbered clauses per the 2S | LSPD table.' },
-    units: { title: 'Department Units — Guide & Uniforms', lead: 'A review guide for specialized units from training and test guides: conduct rules, tasks, deployment times, and review points, with each unit uniform (Item / Texture).' }
-  };
-  var EN_GROUPS = {
-    'البداية': 'Getting Started',
-    'القواعد': 'Rules',
-    'العمليات': 'Operations',
-    'اللوائح': 'Regulations',
-    'الوحدات': 'Units'
-  };
   var UI = {
     ar: {
       title: 'LSPD | دليل قسم شرطة لوس سانتوس',
@@ -94,58 +72,14 @@
       noResultsEnd: '»',
       home: 'الرئيسية',
       homeTitle: 'الرئيسية — دليل قسم شرطة لوس سانتوس',
-      langBtn: 'EN',
-      langTitle: 'تغيير اللغة إلى الإنجليزية',
-      langAria: 'تغيير اللغة'
-    },
-    en: {
-      title: 'LSPD | Los Santos Police Department Guide',
-      searchPh: 'Search the guide... (e.g. taser, rank, violation)',
-      searchAria: 'Search the guide',
-      focusTitle: 'Focus mode (hide index)',
-      focusAria: 'Focus mode',
-      focusOffTitle: 'Turn off focus mode',
-      focusOffAria: 'Turn off focus mode',
-      menuOpen: 'Open index',
-      menuClose: 'Close index',
-      sideHead: 'Guide Index',
-      sideFootNote: 'Click any title to jump to it.',
-      landingSub: 'Los Santos Police Department',
-      enter: 'Browse the Guide',
-      sealAria: 'Los Santos Police Department seal — click to interact',
-      sealAlt: 'Los Santos Police Department seal',
-      guideTitle: 'Guide Index',
-      guideLead: 'Pick the section you want to read, or use quick search at the top.',
-      backTop: 'Back to top',
-      footerText: 'An organized reference guide from department documents: code of conduct, standard operating procedures, the 2S | LSPD table, and the violations and penalties table.',
-      footerHome: 'Back to top',
-      resumePrefix: 'Continue: ',
-      copyOk: 'Code copied: ',
-      copyFail: 'Copy failed: ',
-      noResults: 'No results for "',
-      noResultsEnd: '"',
-      home: 'Home',
-      homeTitle: 'Home — Los Santos Police Department Guide',
-      langBtn: 'عربي',
-      langTitle: 'Switch language to Arabic',
-      langAria: 'Switch language'
     }
   };
-  var lang = store.get('lspd-lang') === 'en' ? 'en' : 'ar';
-  function t(key) { return (UI[lang] && UI[lang][key]) || UI.ar[key] || ''; }
-  function secField(s, field) {
-    if (lang === 'en' && EN_SECTIONS[s.id] && EN_SECTIONS[s.id][field]) return EN_SECTIONS[s.id][field];
-    return s[field] || '';
-  }
-  function groupName(g) { return lang === 'en' && EN_GROUPS[g] ? EN_GROUPS[g] : g; }
+  function t(key) { return UI.ar[key] || ''; }
+  function secField(s, field) { return s[field] || ''; }
+  function groupName(g) { return g; }
 
   /* ---------- Render sections ---------- */
-  var EN_DATA = window.LSPD_SECTIONS_EN || {};
   var content = $('#content');
-  function sectionInner(s) {
-    if (lang === 'en' && EN_DATA[s.id]) return EN_DATA[s.id];
-    return s.html;
-  }
   function renderSections() {
     content.innerHTML = SECTIONS.map(function (s) {
       return '<section class="section" id="' + s.id + '">' +
@@ -156,16 +90,14 @@
         '<h2 data-sec-title="' + s.id + '">' + esc(secField(s, 'title')) + '</h2>' +
         (s.lead ? '<p class="lead" data-sec-lead="' + s.id + '">' + esc(secField(s, 'lead')) + '</p>' : '') +
         '</div></div>' +
-        sectionInner(s) +
+        s.html +
         '</section>';
     }).join('');
 
-    /* Run deferred content builders (AR source only; EN content is prebuilt) */
-    if (lang === 'ar') {
-      (window.LSPD_BUILDERS || []).forEach(function (fn) {
-        try { fn(); } catch (e) { console.error('LSPD builder error:', e); }
-      });
-    }
+    /* Run deferred content builders (tables, uniform cards, etc.) */
+    (window.LSPD_BUILDERS || []).forEach(function (fn) {
+      try { fn(); } catch (e) { console.error('LSPD builder error:', e); }
+    });
     setupCodeCopy();
     setupReveal();
   }
@@ -217,7 +149,7 @@
   }
   function setupCodeCopy() {
     $$('.code-card .code', content).forEach(function (el) {
-      el.title = lang === 'en' ? 'Click to copy code' : 'اضغط لنسخ الكود';
+      el.title = 'اضغط لنسخ الكود';
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
     });
@@ -309,19 +241,6 @@
     });
   }
 
-  /* ---------- Language switch (AR / EN) ---------- */
-  var langBtn = $('#langBtn');
-  var langLabel = $('#langLabel');
-  if (langBtn) {
-    langBtn.addEventListener('click', function () {
-      lang = lang === 'ar' ? 'en' : 'ar';
-      store.set('lspd-lang', lang);
-      renderSections();
-      applyLang();
-      onScroll();
-    });
-  }
-
   /* ---------- Interactive landing emblem ---------- */
   (function initLanding() {
     var stage = document.getElementById('landingStage');
@@ -381,40 +300,6 @@
     resumeText.textContent = t('resumePrefix') + (s ? secField(s, 'title') : last);
     resumeBtn.hidden = false;
     resumeBtn.setAttribute('data-target', last);
-  }
-
-  function applyLang() {
-    var html = document.documentElement;
-    html.lang = lang;
-    html.dir = lang === 'en' ? 'ltr' : 'rtl';
-    document.body.classList.toggle('lang-en', lang === 'en');
-    document.title = t('title');
-    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
-    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
-    $$('[data-i18n-alt]').forEach(function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
-    $$('[data-sec-title]').forEach(function (el) { var s = findSection(el.getAttribute('data-sec-title')); if (s) el.textContent = secField(s, 'title'); });
-    $$('[data-sec-lead]').forEach(function (el) { var s = findSection(el.getAttribute('data-sec-lead')); if (s) el.textContent = secField(s, 'lead'); });
-    $$('[data-sec-nav]').forEach(function (el) { var s = findSection(el.getAttribute('data-sec-nav')); if (s) el.textContent = secField(s, 'title'); });
-    $$('[data-idx-title]').forEach(function (el) { var s = findSection(el.getAttribute('data-idx-title')); if (s) el.textContent = secField(s, 'title'); });
-    $$('[data-group]').forEach(function (el) { el.textContent = groupName(el.getAttribute('data-group')); });
-    if (searchInput) searchInput.setAttribute('aria-label', t('searchAria'));
-    if (focusBtn) {
-      var on = document.body.classList.contains('focus-mode');
-      focusBtn.setAttribute('title', on ? t('focusOffTitle') : t('focusTitle'));
-      focusBtn.setAttribute('aria-label', on ? t('focusOffAria') : t('focusAria'));
-    }
-    if (menuBtn) {
-      var open = document.body.classList.contains('nav-open');
-      menuBtn.setAttribute('aria-label', open ? t('menuClose') : t('menuOpen'));
-    }
-    if (langBtn) {
-      if (langLabel) langLabel.textContent = t('langBtn');
-      langBtn.setAttribute('title', t('langTitle'));
-      langBtn.setAttribute('aria-label', t('langAria'));
-    }
-    buildSearchIndex();
-    updateResume();
   }
 
   function onScroll() {
@@ -631,8 +516,42 @@
     window.addEventListener('scroll', function () { if (active) { reset(active); active = null; } }, { passive: true });
   })();
 
+  /* ---------- Fullscreen ---------- */
+  var fsBtn = $('#fullscreenBtn');
+  function fsSupported() { return !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen); }
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function updateFsBtn() {
+    if (!fsBtn) return;
+    var on = isFs();
+    var label = on ? 'إنهاء ملء الشاشة' : 'ملء الشاشة';
+    fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    fsBtn.setAttribute('aria-label', label);
+    fsBtn.setAttribute('title', label);
+  }
+  if (fsBtn) {
+    if (!fsSupported()) fsBtn.hidden = true;
+    fsBtn.addEventListener('click', function () {
+      if (isFs()) {
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) {
+          var p1 = exit.call(document);
+          if (p1 && p1.catch) p1.catch(function () {});
+        }
+      } else {
+        var el = document.documentElement;
+        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          var p2 = req.call(el);
+          if (p2 && p2.catch) p2.catch(function () {});
+        }
+      }
+    });
+    document.addEventListener('fullscreenchange', updateFsBtn);
+    document.addEventListener('webkitfullscreenchange', updateFsBtn);
+    updateFsBtn();
+  }
+
   renderSections();
-  applyLang();
   onScroll();
 
 })();

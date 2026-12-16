@@ -34,10 +34,6 @@
         <div class="search-results" id="searchResults" hidden></div>
       </div>
 
-      <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="تغيير اللغة" title="تغيير اللغة إلى الإنجليزية">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>
-        <span id="langLabel">EN</span>
-      </button>
 
       <button class="icon-btn focus-btn" id="focusBtn" type="button" aria-label="وضع التركيز" aria-pressed="false" title="وضع التركيز (إخفاء الفهرس)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -114,6 +110,10 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 
+  <button class="fs-btn" id="fullscreenBtn" type="button" aria-label="ملء الشاشة" title="ملء الشاشة" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+
   <button class="resume-btn" id="resumeBtn" type="button" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
     <span id="resumeText">أكمل القراءة</span>
@@ -128,7 +128,6 @@
   <script src="data-5.js"></script>
   <script src="data-6.js"></script>
   <script src="data-7.js"></script>
-  <script src="data-en.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
