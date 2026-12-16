@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LSPD | دليل قسم شرطة لوس سانتوس</title>
+  <meta name="description" content="دليل مرجعي منظم من وثائق قسم شرطة لوس سانتوس: قواعد السلوك، إجراءات التشغيل القياسية، جدول LSPD | 2S، وجدول الأنظمة والمخالفات.">
+  <meta name="theme-color" content="#050a1c">
+  <link rel="icon" type="image/webp" href="assets/lspd-seal.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <div class="bg-aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="LSPD - الرئيسية">
+        <img class="brand-badge" src="assets/lspd-seal.webp" alt="" width="44" height="44">
+        <span class="brand-text">
+          <strong>LSPD</strong>
+          <span>Los Santos Police Department</span>
+        </span>
+      </a>
+
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="ابحث في الدليل... (مثال: تيزر، رتبة، مخالفة)" autocomplete="off" aria-label="بحث في الدليل">
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+
+      <button class="menu-btn" id="menuBtn" aria-label="فتح الفهرس" aria-expanded="false" aria-controls="sidebar">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="فهرس الموقع">
+      <div class="side-head">
+        <span class="side-dot"></span> فهرس الدليل
+      </div>
+      <nav id="nav"></nav>
+      <div class="side-foot">
+        <span class="side-foot-tag">To Protect And To Serve</span>
+        <small>اضغط على أي عنوان للانتقال إليه.</small>
+      </div>
+    </aside>
+
+    <main id="main">
+      <section class="hero hero-landing" id="home">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="landing-stage" id="landingStage">
+          <span class="landing-ring ring-a" aria-hidden="true"></span>
+          <span class="landing-ring ring-b" aria-hidden="true"></span>
+          <span class="landing-ring ring-c" aria-hidden="true"></span>
+          <button class="landing-seal" id="landingSeal" type="button" aria-label="شعار شرطة لوس سانتوس — اضغط للتفاعل">
+            <img src="assets/lspd-seal.webp" alt="شعار شرطة لوس سانتوس" width="320" height="320" draggable="false">
+            <span class="landing-shine" aria-hidden="true"></span>
+          </button>
+        </div>
+        <h1 class="landing-title">Los Santos Police Department</h1>
+        <p class="landing-sub">شرطة لوس سانتوس <span>To Protect And To Serve</span></p>
+        <a class="btn btn-gold landing-enter" href="#about">تصفح الدليل</a>
+      </section>
+
+      <div id="content" aria-live="off"></div>
+
+      <footer class="footer">
+        <div class="footer-badge">
+          <img src="assets/lspd-seal.webp" alt="شعار LSPD" width="64" height="64" loading="lazy">
+        </div>
+        <div>
+          <strong>Los Santos Police Department — LSPD</strong>
+          <p>دليل مرجعي منظم من وثائق القسم: قواعد السلوك، إجراءات التشغيل القياسية، جدول 2S | LSPD، وجدول الأنظمة والمخالفات.</p>
+          <small>To Protect And To Serve · <a href="#home">العودة إلى الأعلى</a></small>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <button class="to-top" id="toTop" aria-label="العودة إلى الأعلى" title="العودة إلى الأعلى">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <script src="data-1.js"></script>
+  <script src="data-2.js"></script>
+  <script src="data-3.js"></script>
+  <script src="data-4.js"></script>
+  <script src="data-5.js"></script>
+  <script src="data-6.js"></script>
+  <script src="data-7.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
