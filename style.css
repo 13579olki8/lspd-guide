@@ -1153,31 +1153,21 @@ body.focus-mode .menu-btn{display:none}
   .index-head h2{font-size:26px}
 }
 
-/* ============ Language switch (AR / EN) ============ */
-.icon-btn.lang-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  width:auto;min-width:44px;padding:0 12px;
-  font-family:var(--font);font-weight:800;font-size:12.5px;letter-spacing:.2px;
+/* ============ Fullscreen button ============ */
+.fs-btn[hidden]{display:none}
+.fs-btn{
+  position:fixed;bottom:76px;inset-inline-end:24px;z-index:90;
+  width:46px;height:46px;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;
+  background:rgba(10,22,50,.85);color:var(--gold-2);
+  border:1px solid rgba(246,197,107,.45);
+  box-shadow:0 12px 26px -10px rgba(0,0,0,.6);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:transform .2s, box-shadow .2s, background .2s, border-color .2s;
 }
-.icon-btn.lang-btn svg{width:16px;height:16px}
-.icon-btn.lang-btn span{line-height:1;direction:ltr}
-html[dir="ltr"] .icon-btn.lang-btn span{direction:rtl}
-
-/* LTR layout fixes */
-html[dir="ltr"] .eyebrow{text-align:left}
-html[dir="ltr"] .search-results button{text-align:left}
-html[dir="ltr"] .rank-name{text-align:left}
-html[dir="ltr"] .idx-card small{text-align:left}
-html[dir="ltr"] .progress{right:auto;left:0}
-html[dir="ltr"] .nav-link.active{box-shadow:inset -3px 0 0 var(--gold), 0 8px 20px -10px rgba(246,197,107,.35)}
-html[dir="ltr"] .nav-link:hover{transform:translateX(2px)}
-html[dir="ltr"] .rank-row:hover{transform:translateX(2px)}
-html[dir="ltr"] .idx-arrow svg{transform:scaleX(-1)}
-html[dir="ltr"] .idx-card:hover .idx-arrow{transform:translateX(3px)}
-html[dir="ltr"] .resume-btn svg{transform:scaleX(-1)}
-html[dir="ltr"] .section-head h2{letter-spacing:0}
-
+.fs-btn:hover{transform:translateY(-2px);border-color:rgba(246,197,107,.75);box-shadow:0 16px 30px -10px rgba(246,197,107,.4)}
+.fs-btn[aria-pressed="true"]{background:var(--grad-gold);color:#1d1305;border-color:rgba(255,255,255,.35)}
+.fs-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){
-  .icon-btn.lang-btn{padding:0 9px;min-width:38px;font-size:11.5px;gap:0}
-  .icon-btn.lang-btn svg{display:none}
+  .fs-btn{bottom:64px;inset-inline-end:16px;width:42px;height:42px}
 }
