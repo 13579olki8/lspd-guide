@@ -974,6 +974,10 @@ body.landing::before{
   padding:3px 12px;border-radius:999px;
   background:rgba(246,197,107,.08);border:1px solid rgba(246,197,107,.26);
 }
+.landing-sub .ls-text{
+  direction:inherit;color:#c3d7f4;font-weight:600;font-size:1em;letter-spacing:0;
+  padding:0;border:0;border-radius:0;background:none;
+}
 .landing-enter{
   border-radius:999px;padding:12px 34px;letter-spacing:.2px;
   animation:landingUp .9s .32s cubic-bezier(.2,.8,.2,1) both;
@@ -992,8 +996,8 @@ body.landing::before{
 
 /* ============ Site tools: Ctrl+K, focus mode, resume reading, copy codes, toast ============ */
 .search-kbd{
-  position:absolute;top:50%;left:12px;right:auto;transform:translateY(-50%);
-  font-family:Arial,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.3px;direction:ltr;
+  position:absolute;top:50%;inset-inline-end:12px;transform:translateY(-50%);
+  font-family:Arial,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.3px;direction:inherit;
   color:var(--gold-2);background:rgba(246,197,107,.08);border:1px solid rgba(246,197,107,.28);
   border-radius:8px;padding:2px 7px;cursor:pointer;user-select:none;
   transition:background .18s, border-color .18s;
@@ -1016,6 +1020,7 @@ body.focus-mode .layout{grid-template-columns:minmax(0,1fr)}
 body.focus-mode main{max-width:1120px;margin:0 auto;width:100%}
 body.focus-mode .menu-btn{display:none}
 
+.resume-btn[hidden]{display:none}
 .resume-btn{
   position:fixed;bottom:24px;inset-inline-end:24px;z-index:90;
   display:inline-flex;align-items:center;gap:8px;max-width:min(330px,72vw);
@@ -1029,14 +1034,14 @@ body.focus-mode .menu-btn{display:none}
 .resume-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .toast{
-  position:fixed;bottom:88px;inset-inline-start:50%;z-index:140;
-  transform:translate(50%, 14px);
+  position:fixed;bottom:88px;left:50%;z-index:140;
+  transform:translate(-50%, 14px);
   padding:9px 18px;border-radius:999px;font-size:13px;font-weight:800;color:#1d1305;
   background:var(--grad-gold);box-shadow:0 14px 34px -10px rgba(246,197,107,.6);
   opacity:0;visibility:hidden;pointer-events:none;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis;
   transition:opacity .25s, transform .25s, visibility .25s;
 }
-.toast.show{opacity:1;visibility:visible;transform:translate(50%, 0)}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%, 0)}
 
 .code-card .code{cursor:pointer;user-select:none;transition:transform .15s, filter .15s}
 .code-card .code:hover{transform:translateY(-1px);filter:brightness(1.1)}
@@ -1146,4 +1151,33 @@ body.focus-mode .menu-btn{display:none}
   .idx-card strong{font-size:13.5px;line-height:1.5}
   .idx-card small{font-size:10px}
   .index-head h2{font-size:26px}
+}
+
+/* ============ Language switch (AR / EN) ============ */
+.icon-btn.lang-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  width:auto;min-width:44px;padding:0 12px;
+  font-family:var(--font);font-weight:800;font-size:12.5px;letter-spacing:.2px;
+}
+.icon-btn.lang-btn svg{width:16px;height:16px}
+.icon-btn.lang-btn span{line-height:1;direction:ltr}
+html[dir="ltr"] .icon-btn.lang-btn span{direction:rtl}
+
+/* LTR layout fixes */
+html[dir="ltr"] .eyebrow{text-align:left}
+html[dir="ltr"] .search-results button{text-align:left}
+html[dir="ltr"] .rank-name{text-align:left}
+html[dir="ltr"] .idx-card small{text-align:left}
+html[dir="ltr"] .progress{right:auto;left:0}
+html[dir="ltr"] .nav-link.active{box-shadow:inset -3px 0 0 var(--gold), 0 8px 20px -10px rgba(246,197,107,.35)}
+html[dir="ltr"] .nav-link:hover{transform:translateX(2px)}
+html[dir="ltr"] .rank-row:hover{transform:translateX(2px)}
+html[dir="ltr"] .idx-arrow svg{transform:scaleX(-1)}
+html[dir="ltr"] .idx-card:hover .idx-arrow{transform:translateX(3px)}
+html[dir="ltr"] .resume-btn svg{transform:scaleX(-1)}
+html[dir="ltr"] .section-head h2{letter-spacing:0}
+
+@media (max-width:640px){
+  .icon-btn.lang-btn{padding:0 9px;min-width:38px;font-size:11.5px;gap:0}
+  .icon-btn.lang-btn svg{display:none}
 }

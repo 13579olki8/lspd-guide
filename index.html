@@ -29,10 +29,15 @@
 
       <div class="search-wrap">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="ابحث في الدليل... (مثال: تيزر، رتبة، مخالفة)" autocomplete="off" aria-label="بحث في الدليل">
+        <input id="search" type="search" placeholder="ابحث في الدليل... (مثال: تيزر، رتبة، مخالفة)" autocomplete="off" aria-label="بحث في الدليل" data-i18n-ph="searchPh">
         <kbd class="search-kbd" id="searchKbd" title="اضغط Ctrl+K للبحث السريع">Ctrl K</kbd>
         <div class="search-results" id="searchResults" hidden></div>
       </div>
+
+      <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="تغيير اللغة" title="تغيير اللغة إلى الإنجليزية">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>
+        <span id="langLabel">EN</span>
+      </button>
 
       <button class="icon-btn focus-btn" id="focusBtn" type="button" aria-label="وضع التركيز" aria-pressed="false" title="وضع التركيز (إخفاء الفهرس)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -49,12 +54,12 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar" aria-label="فهرس الموقع">
       <div class="side-head">
-        <span class="side-dot"></span> فهرس الدليل
+        <span class="side-dot"></span> <span data-i18n="sideHead">فهرس الدليل</span>
       </div>
       <nav id="nav"></nav>
       <div class="side-foot">
         <span class="side-foot-tag">To Protect And To Serve</span>
-        <small>اضغط على أي عنوان للانتقال إليه.</small>
+        <small data-i18n="sideFootNote">اضغط على أي عنوان للانتقال إليه.</small>
       </div>
     </aside>
 
@@ -65,14 +70,14 @@
           <span class="landing-ring ring-a" aria-hidden="true"></span>
           <span class="landing-ring ring-b" aria-hidden="true"></span>
           <span class="landing-ring ring-c" aria-hidden="true"></span>
-          <button class="landing-seal" id="landingSeal" type="button" aria-label="شعار شرطة لوس سانتوس — اضغط للتفاعل">
-            <img src="assets/lspd-seal.webp" alt="شعار شرطة لوس سانتوس" width="320" height="320" draggable="false">
+          <button class="landing-seal" id="landingSeal" type="button" aria-label="شعار شرطة لوس سانتوس — اضغط للتفاعل" data-i18n-aria="sealAria">
+            <img src="assets/lspd-seal.webp" alt="شعار شرطة لوس سانتوس" width="320" height="320" draggable="false" data-i18n-alt="sealAlt">
             <span class="landing-shine" aria-hidden="true"></span>
           </button>
         </div>
         <h1 class="landing-title">Los Santos Police Department</h1>
-        <p class="landing-sub">شرطة لوس سانتوس <span>To Protect And To Serve</span></p>
-        <a class="btn btn-gold landing-enter" href="#guide">تصفح الدليل
+        <p class="landing-sub"><span class="ls-text" data-i18n="landingSub">شرطة لوس سانتوس</span><span class="ls-chip">To Protect And To Serve</span></p>
+        <a class="btn btn-gold landing-enter" href="#guide"><span data-i18n="enter">تصفح الدليل</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </a>
       </section>
@@ -80,13 +85,13 @@
       <section class="index-screen" id="guide" aria-labelledby="guideTitle">
         <div class="index-head">
           <p class="sec-kicker">DIRECTORY — LSPD GUIDE</p>
-          <h2 id="guideTitle">فهرس الدليل</h2>
-          <p class="index-lead">اختر القسم الذي تريد قراءته، أو استخدم البحث السريع في الأعلى.</p>
+          <h2 id="guideTitle" data-i18n="guideTitle">فهرس الدليل</h2>
+          <p class="index-lead" data-i18n="guideLead">اختر القسم الذي تريد قراءته، أو استخدم البحث السريع في الأعلى.</p>
         </div>
         <div class="index-grid" id="indexGrid"></div>
         <a class="index-top" href="#home">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-          العودة إلى الأعلى
+          <span data-i18n="backTop">العودة إلى الأعلى</span>
         </a>
       </section>
 
@@ -98,8 +103,8 @@
         </div>
         <div>
           <strong>Los Santos Police Department — LSPD</strong>
-          <p>دليل مرجعي منظم من وثائق القسم: قواعد السلوك، إجراءات التشغيل القياسية، جدول 2S | LSPD، وجدول الأنظمة والمخالفات.</p>
-          <small>To Protect And To Serve · <a href="#home">العودة إلى الأعلى</a></small>
+          <p data-i18n="footerText">دليل مرجعي منظم من وثائق القسم: قواعد السلوك، إجراءات التشغيل القياسية، جدول 2S | LSPD، وجدول الأنظمة والمخالفات.</p>
+          <small>To Protect And To Serve · <a href="#home" data-i18n="footerHome">العودة إلى الأعلى</a></small>
         </div>
       </footer>
     </main>

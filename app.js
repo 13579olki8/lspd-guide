@@ -42,6 +42,103 @@
     return null;
   }
 
+  /* ---------- Language (AR / EN) ---------- */
+  var EN_SECTIONS = {
+    about: { title: 'About the Department', lead: 'An introduction to the local police department, its responsible offices, and how it operates in Los Santos.' },
+    ranks: { title: 'Ranks & Chain of Command', lead: 'The organizational rank structure: from high command to patrol and trainee units, with each rank and its official call title.' },
+    protocols: { title: 'Protocols & Radio Codes', lead: 'Side codes, zero codes, and 10-codes used in field calls, with pronunciation and usage examples.' },
+    conduct: { title: 'Code of Conduct', lead: 'The twenty conduct chapters as stated in the department document: from dealing with citizens to pursuits, special units, and priorities. Click any chapter to read it.' },
+    field: { title: 'Field Procedures', lead: 'Stops of all kinds, pursuits and PIT, reports and MDT, private property, prisoner transport, and daily field rules.' },
+    force: { title: 'Use of Force, Weapons & Arrest', lead: 'De-escalation and force progression, rules for drawing and firing a weapon, taser rules, arrest and evidence procedures, and Miranda rights.' },
+    robberies: { title: 'Robberies, Hostages & Crises', lead: 'Call priorities, response to robberies and kidnappings, negotiation and hostage handover protocol, house entries, and crossfire situations.' },
+    divisions: { title: 'Divisions, Units & Certifications', lead: 'Main division tasks, the difference between certifications and points, field point order, and requirements for each certification.' },
+    uniform: { title: 'Uniforms, Gear & Vehicles', lead: 'Mandatory duty gear, each rank uniform in detail (Item / Texture), weapons and ammunition, and vehicle authorizations.' },
+    promotions: { title: 'Promotions & Achievements', lead: 'Field attendance requirements, absence results, the achievements and points system, and conditions for each promotion and demotion.' },
+    aop: { title: 'Field Deployment & Authorizations', lead: 'Unit deployment areas, the authorization ladder (A.O.P) for each level, and fixed rules between members.' },
+    penalties: { title: 'Prohibitions, Violations & Penalties', lead: 'Legal, semi-legal, and illegal prohibitions, violation degrees and numbered clauses per the 2S | LSPD table.' },
+    units: { title: 'Department Units — Guide & Uniforms', lead: 'A review guide for specialized units from training and test guides: conduct rules, tasks, deployment times, and review points, with each unit uniform (Item / Texture).' }
+  };
+  var EN_GROUPS = {
+    'البداية': 'Getting Started',
+    'القواعد': 'Rules',
+    'العمليات': 'Operations',
+    'اللوائح': 'Regulations',
+    'الوحدات': 'Units'
+  };
+  var UI = {
+    ar: {
+      title: 'LSPD | دليل قسم شرطة لوس سانتوس',
+      searchPh: 'ابحث في الدليل... (مثال: تيزر، رتبة، مخالفة)',
+      searchAria: 'بحث في الدليل',
+      focusTitle: 'وضع التركيز (إخفاء الفهرس)',
+      focusAria: 'وضع التركيز',
+      focusOffTitle: 'إيقاف وضع التركيز',
+      focusOffAria: 'إيقاف وضع التركيز',
+      menuOpen: 'فتح الفهرس',
+      menuClose: 'إغلاق الفهرس',
+      sideHead: 'فهرس الدليل',
+      sideFootNote: 'اضغط على أي عنوان للانتقال إليه.',
+      landingSub: 'شرطة لوس سانتوس',
+      enter: 'تصفح الدليل',
+      sealAria: 'شعار شرطة لوس سانتوس — اضغط للتفاعل',
+      sealAlt: 'شعار شرطة لوس سانتوس',
+      guideTitle: 'فهرس الدليل',
+      guideLead: 'اختر القسم الذي تريد قراءته، أو استخدم البحث السريع في الأعلى.',
+      backTop: 'العودة إلى الأعلى',
+      footerText: 'دليل مرجعي منظم من وثائق القسم: قواعد السلوك، إجراءات التشغيل القياسية، جدول 2S | LSPD، وجدول الأنظمة والمخالفات.',
+      footerHome: 'العودة إلى الأعلى',
+      resumePrefix: 'أكمل من: ',
+      copyOk: 'تم نسخ الكود: ',
+      copyFail: 'تعذّر النسخ: ',
+      noResults: 'لا توجد نتائج مطابقة لـ «',
+      noResultsEnd: '»',
+      home: 'الرئيسية',
+      homeTitle: 'الرئيسية — دليل قسم شرطة لوس سانتوس',
+      langBtn: 'EN',
+      langTitle: 'تغيير اللغة إلى الإنجليزية',
+      langAria: 'تغيير اللغة'
+    },
+    en: {
+      title: 'LSPD | Los Santos Police Department Guide',
+      searchPh: 'Search the guide... (e.g. taser, rank, violation)',
+      searchAria: 'Search the guide',
+      focusTitle: 'Focus mode (hide index)',
+      focusAria: 'Focus mode',
+      focusOffTitle: 'Turn off focus mode',
+      focusOffAria: 'Turn off focus mode',
+      menuOpen: 'Open index',
+      menuClose: 'Close index',
+      sideHead: 'Guide Index',
+      sideFootNote: 'Click any title to jump to it.',
+      landingSub: 'Los Santos Police Department',
+      enter: 'Browse the Guide',
+      sealAria: 'Los Santos Police Department seal — click to interact',
+      sealAlt: 'Los Santos Police Department seal',
+      guideTitle: 'Guide Index',
+      guideLead: 'Pick the section you want to read, or use quick search at the top.',
+      backTop: 'Back to top',
+      footerText: 'An organized reference guide from department documents: code of conduct, standard operating procedures, the 2S | LSPD table, and the violations and penalties table.',
+      footerHome: 'Back to top',
+      resumePrefix: 'Continue: ',
+      copyOk: 'Code copied: ',
+      copyFail: 'Copy failed: ',
+      noResults: 'No results for "',
+      noResultsEnd: '"',
+      home: 'Home',
+      homeTitle: 'Home — Los Santos Police Department Guide',
+      langBtn: 'عربي',
+      langTitle: 'Switch language to Arabic',
+      langAria: 'Switch language'
+    }
+  };
+  var lang = store.get('lspd-lang') === 'en' ? 'en' : 'ar';
+  function t(key) { return (UI[lang] && UI[lang][key]) || UI.ar[key] || ''; }
+  function secField(s, field) {
+    if (lang === 'en' && EN_SECTIONS[s.id] && EN_SECTIONS[s.id][field]) return EN_SECTIONS[s.id][field];
+    return s[field] || '';
+  }
+  function groupName(g) { return lang === 'en' && EN_GROUPS[g] ? EN_GROUPS[g] : g; }
+
   /* ---------- Render sections ---------- */
   var content = $('#content');
   content.innerHTML = SECTIONS.map(function (s) {
@@ -50,8 +147,8 @@
       '<div class="sec-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.book) + '</div>' +
       '<div>' +
       '<p class="sec-kicker">' + esc(s.kicker || '') + '</p>' +
-      '<h2>' + esc(s.title) + '</h2>' +
-      (s.lead ? '<p class="lead">' + esc(s.lead) + '</p>' : '') +
+      '<h2 data-sec-title="' + s.id + '">' + esc(secField(s, 'title')) + '</h2>' +
+      (s.lead ? '<p class="lead" data-sec-lead="' + s.id + '">' + esc(secField(s, 'lead')) + '</p>' : '') +
       '</div></div>' +
       s.html +
       '</section>';
@@ -70,7 +167,7 @@
       return '<a class="idx-card" href="#' + s.id + '">' +
         '<span class="idx-top-row"><span class="idx-num">' + n + '</span>' +
         '<span class="idx-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.book) + '</span></span>' +
-        '<strong>' + esc(s.nav || s.title) + '</strong>' +
+        '<strong data-idx-title="' + s.id + '">' + esc(secField(s, 'title')) + '</strong>' +
         '<small>' + esc(s.kicker || '') + '</small>' +
         '<span class="idx-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>' +
         '</a>';
@@ -116,10 +213,10 @@
     var code = el.textContent.trim();
     copyText(code).then(function () {
       el.classList.add('copied');
-      showToast('تم نسخ الكود: ' + code);
+      showToast(t('copyOk') + code);
       window.setTimeout(function () { el.classList.remove('copied'); }, 1300);
     }, function () {
-      showToast('تعذّر النسخ: ' + code);
+      showToast(t('copyFail') + code);
     });
   }
   content.addEventListener('click', function (e) {
@@ -136,7 +233,7 @@
   var nav = $('#nav');
   var homeLink = '<a class="nav-link" href="#home" data-nav="home">' +
     '<span class="nav-ico" aria-hidden="true">' + ICONS.home + '</span>' +
-    '<span>الرئيسية</span></a>';
+    '<span data-i18n="home">' + esc(t('home')) + '</span></a>';
 
   var groups = [];
   SECTIONS.forEach(function (s) {
@@ -148,12 +245,12 @@
   });
 
   var navHtml = groups.map(function (g, gi) {
-    return '<div class="nav-group"><div class="nav-group-title">' + esc(g.name) + '</div>' +
+    return '<div class="nav-group"><div class="nav-group-title" data-group="' + esc(g.name) + '">' + esc(groupName(g.name)) + '</div>' +
       (gi === 0 ? homeLink : '') +
       g.items.map(function (s) {
         return '<a class="nav-link" href="#' + s.id + '" data-nav="' + s.id + '">' +
           '<span class="nav-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.book) + '</span>' +
-          '<span>' + esc(s.nav || s.title) + '</span></a>';
+          '<span data-sec-nav="' + s.id + '">' + esc(secField(s, 'title')) + '</span></a>';
       }).join('') + '</div>';
   }).join('');
   nav.innerHTML = navHtml;
@@ -187,8 +284,8 @@
     body.classList.toggle('focus-mode', on);
     if (focusBtn) {
       focusBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      focusBtn.setAttribute('title', on ? 'إيقاف وضع التركيز' : 'وضع التركيز (إخفاء الفهرس)');
-      focusBtn.setAttribute('aria-label', on ? 'إيقاف وضع التركيز' : 'وضع التركيز');
+      focusBtn.setAttribute('title', on ? t('focusOffTitle') : t('focusTitle'));
+      focusBtn.setAttribute('aria-label', on ? t('focusOffAria') : t('focusAria'));
     }
     store.set('lspd-focus', on ? '1' : '0');
   }
@@ -196,6 +293,17 @@
   if (focusBtn) {
     focusBtn.addEventListener('click', function () {
       setFocus(!body.classList.contains('focus-mode'));
+    });
+  }
+
+  /* ---------- Language switch (AR / EN) ---------- */
+  var langBtn = $('#langBtn');
+  var langLabel = $('#langLabel');
+  if (langBtn) {
+    langBtn.addEventListener('click', function () {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      store.set('lspd-lang', lang);
+      applyLang();
     });
   }
 
@@ -255,9 +363,43 @@
       return;
     }
     var s = findSection(last);
-    resumeText.textContent = 'أكمل من: ' + (s ? (s.nav || s.title) : last);
+    resumeText.textContent = t('resumePrefix') + (s ? secField(s, 'title') : last);
     resumeBtn.hidden = false;
     resumeBtn.setAttribute('data-target', last);
+  }
+
+  function applyLang() {
+    var html = document.documentElement;
+    html.lang = lang;
+    html.dir = lang === 'en' ? 'ltr' : 'rtl';
+    document.body.classList.toggle('lang-en', lang === 'en');
+    document.title = t('title');
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-alt]').forEach(function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
+    $$('[data-sec-title]').forEach(function (el) { var s = findSection(el.getAttribute('data-sec-title')); if (s) el.textContent = secField(s, 'title'); });
+    $$('[data-sec-lead]').forEach(function (el) { var s = findSection(el.getAttribute('data-sec-lead')); if (s) el.textContent = secField(s, 'lead'); });
+    $$('[data-sec-nav]').forEach(function (el) { var s = findSection(el.getAttribute('data-sec-nav')); if (s) el.textContent = secField(s, 'title'); });
+    $$('[data-idx-title]').forEach(function (el) { var s = findSection(el.getAttribute('data-idx-title')); if (s) el.textContent = secField(s, 'title'); });
+    $$('[data-group]').forEach(function (el) { el.textContent = groupName(el.getAttribute('data-group')); });
+    if (searchInput) searchInput.setAttribute('aria-label', t('searchAria'));
+    if (focusBtn) {
+      var on = document.body.classList.contains('focus-mode');
+      focusBtn.setAttribute('title', on ? t('focusOffTitle') : t('focusTitle'));
+      focusBtn.setAttribute('aria-label', on ? t('focusOffAria') : t('focusAria'));
+    }
+    if (menuBtn) {
+      var open = document.body.classList.contains('nav-open');
+      menuBtn.setAttribute('aria-label', open ? t('menuClose') : t('menuOpen'));
+    }
+    if (langBtn) {
+      if (langLabel) langLabel.textContent = t('langBtn');
+      langBtn.setAttribute('title', t('langTitle'));
+      langBtn.setAttribute('aria-label', t('langAria'));
+    }
+    buildSearchIndex();
+    updateResume();
   }
 
   function onScroll() {
@@ -311,24 +453,28 @@
   /* ---------- Search + Ctrl+K ---------- */
   var searchInput = $('#search');
   var resultsBox = $('#searchResults');
-  var searchIndex = SECTIONS.map(function (s) {
-    var el = document.getElementById(s.id);
-    return {
-      id: s.id,
-      title: s.title,
-      kicker: s.kicker || '',
-      text: el ? el.textContent.replace(/\s+/g, ' ').trim() : ''
-    };
-  });
-  var homeEl = document.getElementById('home');
-  if (homeEl) {
-    searchIndex.unshift({
-      id: 'home',
-      title: 'الرئيسية — دليل قسم شرطة لوس سانتوس',
-      kicker: 'LSPD',
-      text: homeEl.textContent.replace(/\s+/g, ' ').trim()
+  var searchIndex = [];
+  function buildSearchIndex() {
+    searchIndex = SECTIONS.map(function (s) {
+      var el = document.getElementById(s.id);
+      return {
+        id: s.id,
+        title: secField(s, 'title'),
+        kicker: s.kicker || '',
+        text: el ? el.textContent.replace(/\s+/g, ' ').trim() : ''
+      };
     });
+    var homeEl = document.getElementById('home');
+    if (homeEl) {
+      searchIndex.unshift({
+        id: 'home',
+        title: t('homeTitle'),
+        kicker: 'LSPD',
+        text: homeEl.textContent.replace(/\s+/g, ' ').trim()
+      });
+    }
   }
+  buildSearchIndex();
 
   function hideResults() {
     resultsBox.hidden = true;
@@ -366,7 +512,7 @@
       return 0;
     });
     if (!hits.length) {
-      resultsBox.innerHTML = '<div class="sr-empty">لا توجد نتائج مطابقة لـ «' + esc(q) + '»</div>';
+      resultsBox.innerHTML = '<div class="sr-empty">' + esc(t('noResults') + q + t('noResultsEnd')) + '</div>';
       resultsBox.hidden = false;
       return;
     }
@@ -467,5 +613,7 @@
     document.addEventListener('pointerdown', function () { if (active) { reset(active); active = null; } }, { passive: true });
     window.addEventListener('scroll', function () { if (active) { reset(active); active = null; } }, { passive: true });
   })();
+
+  applyLang();
 
 })();
