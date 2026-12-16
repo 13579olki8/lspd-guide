@@ -94,6 +94,51 @@
 
       <div id="content" aria-live="off"></div>
 
+      <section class="section" id="complaints">
+        <div class="section-head">
+          <div class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div>
+            <p class="sec-kicker">COMPLAINTS — LSPD</p>
+            <h2>قسم الشكاوي</h2>
+            <p class="lead">تقديم شكوى أو تتبع حالة شكوى سابقة. اختيار الضابط اختياري.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>تقديم شكوى جديدة</h3>
+          <form id="complaintForm" method="post" onsubmit="return false;">
+            <div class="field">
+              <label>اسم المشتكي (اختياري)</label>
+              <input type="text" id="cName" placeholder="اسمك">
+            </div>
+            <div class="field">
+              <label>الضابط (المشتكى عليه) — اختياري</label>
+              <select id="cOfficer"><option value="">— غير محدد —</option></select>
+              <small id="officerStatus">جاري تحميل قائمة الضباط...</small>
+            </div>
+            <div class="field">
+              <label>شرح الحادثة / النص</label>
+              <textarea id="cDesc" rows="5" required placeholder="اشرح الحادثة..." ></textarea>
+            </div>
+            <div class="field">
+              <label>المرفقات (صور/فيديو)</label>
+              <input type="file" id="cFiles" multiple accept="image/*,video/*">
+            </div>
+            <button type="submit" class="btn" id="cSubmit">إرسال الشكوى</button>
+            <span id="cMsg" style="margin-inline-start:12px;"></span>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>تتبع شكوى</h3>
+          <div class="field" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" id="trackCode" placeholder="أدخل كود الشكوى (CMP-XXXX)" style="flex:1;min-width:200px;">
+            <button type="button" class="btn" id="trackBtn">تتبع</button>
+          </div>
+          <div id="trackResult" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
       <footer class="footer">
         <div class="footer-badge">
           <img src="assets/lspd-seal.webp" alt="شعار LSPD" width="64" height="64" loading="lazy">
@@ -122,6 +167,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/convex@1.51.2/dist/browser.bundle.js"></script>
   <script src="data-1.js"></script>
   <script src="data-2.js"></script>
   <script src="data-3.js"></script>

@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  var CONVEX_URL = 'REPLACE_WITH_YOUR_CONVEX_URL';
+  var DISCORD_BOT_URL = 'http://localhost:3000/notify'; // change to your bot server URL
+
   var SECTIONS = window.LSPD_SECTIONS || [];
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,6 +39,15 @@
     get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
   };
+
+  var convexGlobal = window.convex || {};
+  var ConvexClient = convexGlobal.ConvexClient;
+  var convexClient = null;
+  try {
+    if (ConvexClient && CONVEX_URL && CONVEX_URL.indexOf('REPLACE') === -1) {
+      convexClient = new ConvexClient(CONVEX_URL);
+    }
+  } catch (e) { console.error('convex init', e); }
 
   function findSection(id) {
     for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === id) return SECTIONS[i];
@@ -179,6 +191,9 @@
   var homeLink = '<a class="nav-link" href="#home" data-nav="home">' +
     '<span class="nav-ico" aria-hidden="true">' + ICONS.home + '</span>' +
     '<span data-i18n="home">' + esc(t('home')) + '</span></a>';
+  var complaintsLink = '<a class="nav-link" href="#complaints" data-nav="complaints">' +
+    '<span class="nav-ico" aria-hidden="true">' + ICONS.badge + '</span>' +
+    '<span>شكاوي</span></a>';
 
   var groups = [];
   SECTIONS.forEach(function (s) {
@@ -191,7 +206,7 @@
 
   var navHtml = groups.map(function (g, gi) {
     return '<div class="nav-group"><div class="nav-group-title" data-group="' + esc(g.name) + '">' + esc(groupName(g.name)) + '</div>' +
-      (gi === 0 ? homeLink : '') +
+      (gi === 0 ? homeLink + complaintsLink : '') +
       g.items.map(function (s) {
         return '<a class="nav-link" href="#' + s.id + '" data-nav="' + s.id + '">' +
           '<span class="nav-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.book) + '</span>' +
@@ -278,7 +293,7 @@
   })();
 
   /* ---------- Scroll spy + progress + resume reading ---------- */
-  var ids = ['home'].concat(SECTIONS.map(function (s) { return s.id; }));
+  var ids = ['home', 'complaints'].concat(SECTIONS.map(function (s) { return s.id; }));
   var links = {};
   $$('.nav-link').forEach(function (a) { links[a.getAttribute('data-nav')] = a; });
   var progress = $('#progress');
@@ -549,6 +564,198 @@
     document.addEventListener('fullscreenchange', updateFsBtn);
     document.addEventListener('webkitfullscreenchange', updateFsBtn);
     updateFsBtn();
+  }
+
+  /* ---------- Complaints: officers from Google Sheet ---------- */
+  var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1kH2MmYpBijDVN34A2r1OuL3NvPeAnqYiLgSL-rFiKAE/export?format=csv&gid=632033284';
+  var RANK_CATEGORY = {
+    'Cadet': 'academy', 'Solo Cadet': 'academy', 'Officer I': 'academy',
+    'Officer II': 'ia', 'Officer III': 'ia', 'Senior Officer': 'ia', 'Sergeant': 'ia', 'Staff Sergeant': 'ia', 'First Sergeant': 'ia',
+    'Lieutenant': 'leadership', 'First Lieutenant': 'leadership', 'Captain': 'leadership', 'Major': 'leadership', 'Colonel': 'leadership', 'High Commander': 'leadership', 'Police Chief': 'leadership', 'Deputy Police Chief': 'leadership'
+  };
+  function normalizeRank(h) {
+    h = (h || '').trim();
+    var low = h.toLowerCase();
+    if (low.indexOf('chief') !== -1) return 'Police Chief';
+    if (low === 'high commander') return 'High Commander';
+    if (low === 'colonel') return 'Colonel';
+    if (low === 'major') return 'Major';
+    if (low === 'captain') return 'Captain';
+    if (low === 'first lieutenant') return 'First Lieutenant';
+    if (low === 'lieutenant') return 'Lieutenant';
+    if (low.indexOf('staff') !== -1 && low.indexOf('serg') !== -1) return 'Staff Sergeant';
+    if (low.indexOf('first') !== -1 && low.indexOf('serg') !== -1) return 'First Sergeant';
+    if (low.indexOf('serg') !== -1) return 'Sergeant';
+    if (low.indexOf('senior') !== -1) return 'Senior Officer';
+    if (low === 'officer iii' || low === 'officer 3') return 'Officer III';
+    if (low === 'officer ii' || low === 'officer 2') return 'Officer II';
+    if (low === 'officer i' || low === 'officer 1') return 'Officer I';
+    if (low.indexOf('solo cadet') !== -1) return 'Solo Cadet';
+    if (low.indexOf('cadet') !== -1) return 'Cadet';
+    return h;
+  }
+  function parseCSV(text) {
+    var rows = []; var cur = []; var cell = ''; var inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQ) {
+        if (ch === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else inQ = false; }
+        else cell += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { cur.push(cell); cell = ''; }
+        else if (ch === '\n') { cur.push(cell); rows.push(cur); cur = []; cell = ''; }
+        else if (ch === '\r') {}
+        else cell += ch;
+      }
+    }
+    if (cell !== '' || cur.length) { cur.push(cell); rows.push(cur); }
+    return rows;
+  }
+  var officersCache = [];
+  function loadOfficers() {
+    var sel = document.getElementById('cOfficer');
+    var status = document.getElementById('officerStatus');
+    if (!sel) return;
+    fetch(SHEET_CSV).then(function (r) { return r.text(); }).then(function (text) {
+      var rows = parseCSV(text);
+      var currentRank = '';
+      var list = [];
+      var sectionHeaders = ['Chiefs','High Commander','Colonel','Major','Captain','First Lieutenant','Lieutenant','Staff Sergent','Staff Sergeant','First Seargent','First Sergeant','Seargent','Sergeant','Senior Officer','Officer III','Officer II','Officer I','Solo Cadet','Cadet'];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (!r || r.length === 0) continue;
+        var first = (r[0] || '').trim();
+        // detect section header row: first cell matches a known header (case-insensitive) and no character name
+        var isHeader = false;
+        for (var k = 0; k < sectionHeaders.length; k++) {
+          if (first.toLowerCase() === sectionHeaders[k].toLowerCase()) { isHeader = true; break; }
+        }
+        if (isHeader) { currentRank = normalizeRank(first); continue; }
+        // skip header row / total row
+        if (first.toLowerCase() === 'callsign' || first.toLowerCase().indexOf('total') === 0) continue;
+        if (first === '' && (r[1] || '').trim() === '') continue;
+        // officer row: name from Character Name (col3) or Discord (col1)? columns: 0 callsign,1 discord,2 rank,3 character name
+        var name = (r[3] || '').trim();
+        if (!name) name = (r[1] || '').trim();
+        if (!name) continue;
+        // clean newlines
+        name = name.replace(/\s+/g, ' ').trim();
+        if (!currentRank) continue;
+        var rank = currentRank;
+        list.push({ name: name, rank: rank, category: RANK_CATEGORY[rank] || 'ia' });
+      }
+      // de-dup by name
+      var seen = {};
+      var uniq = [];
+      list.forEach(function (o) { if (!seen[o.name]) { seen[o.name] = true; uniq.push(o); } });
+      officersCache = uniq;
+      // populate select
+      sel.innerHTML = '<option value="">— غير محدد —</option>';
+      uniq.forEach(function (o, idx) {
+        var opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = o.name + ' — ' + o.rank;
+        sel.appendChild(opt);
+      });
+      if (status) status.textContent = 'تم تحميل ' + uniq.length + ' ضابط. (تتحدث تلقائياً عند إعادة تحميل الصفحة)';
+    }).catch(function (e) {
+      console.error('sheet load', e);
+      if (status) status.textContent = 'تعذّر تحميل قائمة الضباط.';
+    });
+  }
+  loadOfficers();
+
+  /* ---------- Complaints form ---------- */
+  function setMsg(text, ok) {
+    var el = document.getElementById('cMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = ok ? '#4ade80' : '#f87171';
+  }
+  var form = document.getElementById('complaintForm');
+  if (form) {
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var desc = (document.getElementById('cDesc').value || '').trim();
+      if (!desc) { setMsg('يرجى إدخال شرح الحادثة.', false); return; }
+      if (!convexClient) { setMsg('الخادم (Convex) غير مهيأ. عيّن CONVEX_URL.', false); return; }
+      var btn = document.getElementById('cSubmit');
+      btn.disabled = true;
+      setMsg('جاري الإرسال...', true);
+      try {
+        // upload files
+        var files = document.getElementById('cFiles').files;
+        var attachments = [];
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          var url = await convexClient.mutation('complaints:generateUploadUrl', {});
+          var res = await fetch(url, { method: 'POST', headers: { 'Content-Type': f.type }, body: f });
+          var json = await res.json();
+          attachments.push({ storageId: json.storageId, name: f.name, type: f.type, size: f.size });
+        }
+        var sel = document.getElementById('cOfficer');
+        var officer = null;
+        if (sel && sel.value !== '') {
+          officer = officersCache[parseInt(sel.value, 10)];
+        }
+        var name = (document.getElementById('cName').value || '').trim();
+        var result = await convexClient.mutation('complaints:submitComplaint', {
+          description: desc,
+          submitterName: name || undefined,
+          officerName: officer ? officer.name : undefined,
+          officerRank: officer ? officer.rank : undefined,
+          rankCategory: officer ? officer.category : 'ia',
+          attachments: attachments.length ? attachments : undefined,
+        });
+        setMsg('تم إرسال الشكوى. كودك: ' + result.code, true);
+        form.reset();
+        // notify discord bot
+        // (bot runs separately; endpoint optional)
+        try {
+          await fetch(DISCORD_BOT_URL, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: result.code })
+          });
+        } catch (e) { /* bot may be offline */ }
+      } catch (err) {
+        console.error(err);
+        setMsg('فشل الإرسال: ' + (err && err.message ? err.message : err), false);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  /* ---------- Tracking ---------- */
+  var trackBtn = document.getElementById('trackBtn');
+  if (trackBtn) {
+    trackBtn.addEventListener('click', async function () {
+      var code = (document.getElementById('trackCode').value || '').trim();
+      var out = document.getElementById('trackResult');
+      if (!code) { out.textContent = 'أدخل الكود.'; return; }
+      if (!convexClient) { out.textContent = 'الخادم (Convex) غير مهيأ.'; return; }
+      out.textContent = 'جاري البحث...';
+      try {
+        var c = await convexClient.query('complaints:getComplaintByCode', { code: code });
+        if (!c) { out.textContent = 'لم يتم العثور على شكوى بهذا الكود.'; return; }
+        var html = '<div class="card"><p><strong>الكود:</strong> ' + code + '</p>' +
+          '<p><strong>الحالة:</strong> ' + c.status + '</p>' +
+          '<p><strong>المستلم:</strong> ' + (c.recipient || '—') + '</p>' +
+          '<p><strong>النتيجة:</strong> ' + (c.result || '—') + '</p>' +
+          '<p><strong>الضابط:</strong> ' + (c.officerName || 'غير محدد') + '</p>' +
+          '<p><strong>الوصف:</strong> ' + c.description + '</p>';
+        if (c.attachments && c.attachments.length) {
+          html += '<p><strong>المرفقات:</strong></p><ul>';
+          c.attachments.forEach(function (a) { html += '<li><a href="' + a.url + '" target="_blank">' + a.name + '</a></li>'; });
+          html += '</ul>';
+        }
+        html += '</div>';
+        out.innerHTML = html;
+      } catch (err) {
+        out.textContent = 'خطأ: ' + (err && err.message ? err.message : err);
+      }
+    });
   }
 
   renderSections();
